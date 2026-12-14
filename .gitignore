@@ -6,3 +6,9 @@ Thumbs.db
 .env
 .env.*
 *.tmp
+
+# Android signing keys must never be committed
+*.keystore
+*.jks
+# Intermediate build artifacts (the signed APK is attached to GitHub Release)
+android/build/
