@@ -1,0 +1,16 @@
+{
+  "cloudUrl": "http://localhost:4179",
+  "sharecode": "",
+  "device": "dev-a1b2c3d4",
+  "pollSeconds": 5,
+  "printer": {
+    "type": "bambu-lan",
+    "host": "192.168.1.100",
+    "port": 990,
+    "mqttPort": 8883,
+    "user": "bblp",
+    "accessCode": "12345678",
+    "uploadDir": "/upload",
+    "ams": false
+  }
+}

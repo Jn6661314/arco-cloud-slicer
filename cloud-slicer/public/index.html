@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>云切片 · Cloud Slicer</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="/style.css">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<script type="importmap">
+{ "imports": { "three": "/vendor/three.module.js" } }
+</script>
+</head>
+<body>
+<div class="app">
+
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <button class="tb-close" id="tbClose" title="返回模型预览" aria-label="返回模型预览">✕</button>
+    <div class="tb-center">
+      <div class="tb-title">云切片</div>
+      <div class="engine-badge" id="engineBadge">加载中…</div>
+    </div>
+    <button class="tb-slice" id="tbSlice" disabled>开始切片</button>
+  </header>
+
+  <main class="layout">
+
+    <!-- 3D 工作台 -->
+    <section class="workbench card" id="workbenchCard">
+      <div class="card-head">
+        <h2>模型摆盘</h2>
+        <span class="bedinfo" id="bedInfo">热床 220 × 220 mm</span>
+      </div>
+
+      <div class="viewport-wrap">
+        <div class="viewport" id="viewport"></div>
+        <div class="vp-hint" id="vpHint">
+          <button class="vp-add" id="vpAdd" type="button">+ 添加模型</button>
+          <span class="vp-hint-text">支持 STL / OBJ / 3MF，可拖入或点按钮添加</span>
+        </div>
+        <div class="vp-tools">
+          <div class="modegroup" role="group" aria-label="模型操作模式">
+            <button class="tool mode" data-mode="translate" title="移动模型">✥</button>
+            <button class="tool mode" data-mode="scale" title="缩放模型">⤡</button>
+            <button class="tool mode" data-mode="rotate" title="旋转模型">⟳</button>
+          </div>
+          <button class="tool" id="btnFit" title="复位视角">⤢</button>
+          <button class="tool" id="btnArrange" title="自动摆盘">▦</button>
+        </div>
+        <div class="vp-touchtip" id="vpTouchTip">点选模型后拖动箭头移动 · 切换 ⤡ 缩放 · 空白处拖动旋转视角</div>
+        <div class="vp-warn" id="vpWarn" hidden>⚠ 有模型超出热床边界</div>
+      </div>
+
+      <div class="addrow">
+        <button class="secondary" id="addBtn">+ 添加模型</button>
+        <input type="file" id="file" accept=".stl,.obj,.3mf" multiple hidden>
+      </div>
+
+      <div class="objlist" id="objList"></div>
+
+      <div class="transform" id="transform" hidden>
+        <div class="transform-head">
+          <strong id="objName">—</strong>
+          <button class="link danger" id="objRemove">删除</button>
+        </div>
+        <label class="slider"><span>缩放 <b id="scaleVal">100%</b></span>
+          <input type="range" id="scale" min="10" max="400" value="100"></label>
+        <label class="slider"><span>旋转 Z <b id="rotVal">0°</b></span>
+          <input type="range" id="rot" min="-180" max="180" value="0"></label>
+        <div class="xyrow">
+          <label class="mini">X <input type="number" id="posX" step="1"></label>
+          <label class="mini">Y <input type="number" id="posY" step="1"></label>
+          <button class="tool small" id="btnCenter" title="居中">居中</button>
+        </div>
+        <div class="objsize" id="objSize"></div>
+      </div>
+    </section>
+
+    <!-- 设置面板：桌面为右栏，手机为底部弹窗 -->
+    <section class="side" id="sidePanel">
+      <div class="sheet-bar">
+        <span class="sheet-handle"></span>
+        <h2 id="sheetTitle">工艺设置</h2>
+        <button class="sheet-close" id="sheetClose" title="关闭" aria-label="关闭">✕</button>
+      </div>
+
+      <div class="card" id="step2">
+        <div class="card-head"><h2>机型与参数</h2></div>
+        <div class="fields">
+          <label class="field"><span>品牌</span><select id="vendor"><option value="">加载中…</option></select></label>
+          <label class="field"><span>打印机</span><select id="machine"><option value="">先选品牌</option></select></label>
+          <label class="field"><span>打印参数</span><select id="process"><option value="">先选打印机</option></select></label>
+          <label class="field"><span>耗材</span><select id="filament"><option value="">先选参数</option></select></label>
+        </div>
+        <div class="tip" id="presetTip">预设来自 OrcaSlicer 官方机型库，参数随所选机型自动筛选。</div>
+        <details class="advanced" id="advancedBox">
+          <summary>自定义耗材与参数</summary>
+          <div class="adv-body">
+            <div class="adv-row">
+              <label class="mini">耗材名称<input type="text" id="cfName" placeholder="如 My PETG"></label>
+              <label class="mini">材料<select id="cfMaterial">
+                <option value="pla">PLA</option><option value="petg">PETG</option>
+                <option value="abs">ABS</option><option value="tpu">TPU</option>
+              </select></label>
+            </div>
+            <div class="adv-row">
+              <label class="mini">喷嘴温度<input type="number" id="cfNozzle" value="220" min="170" max="300"></label>
+              <label class="mini">热床温度<input type="number" id="cfBed" value="60" min="0" max="120"></label>
+              <label class="mini">颜色<input type="color" id="cfColor" value="#ff8800"></label>
+            </div>
+            <div class="adv-row">
+              <label class="mini">层高 mm<input type="number" id="cfLayer" value="0.2" min="0.05" max="0.4" step="0.05"></label>
+              <label class="mini">填充 %<input type="number" id="cfInfill" value="15" min="0" max="100"></label>
+            </div>
+            <button class="secondary small" id="cfAdd">保存自定义耗材并选用</button>
+            <div class="adv-saved" id="cfSaved"></div>
+          </div>
+        </details>
+      </div>
+
+      <div class="card" id="colorCard">
+        <div class="card-head"><h2>打印耗材与多色</h2>
+          <label class="switch"><input type="checkbox" id="multiOn"><span></span></label>
+        </div>
+        <div class="tip" style="margin:0 0 10px">耗材型号请在「工艺设置」中选择；下方设置多色分区与颜色。需打印机支持多耗材（AMS / CFS）。</div>
+        <div id="colorBody" hidden>
+          <div class="seg" role="group" aria-label="上色方式">
+            <button class="seg-btn active" data-cmode="height">按高度</button>
+            <button class="seg-btn" data-cmode="brush">自定义区域</button>
+          </div>
+          <div id="heightPanel">
+            <div class="tip" style="margin:8px 0">按模型高度分层上色，切片时自动换料。</div>
+            <div id="colorList"></div>
+            <button class="secondary small" id="addColor" style="margin-top:8px">+ 添加颜色层</button>
+          </div>
+          <div id="brushPanel" hidden>
+            <div class="tip" style="margin:8px 0">选择颜色后，在模型上点击面片即可上色；可切换模型继续涂。</div>
+            <div class="brushbar"><span>当前颜色</span><div class="swatches" id="brushSwatches"></div></div>
+            <div class="brush-actions">
+              <button class="secondary small" id="brushUndo">撤销</button>
+              <button class="secondary small" id="brushClear">清除涂色</button>
+              <button class="secondary small" id="brushAll">全部涂此色</button>
+            </div>
+          </div>
+          <div class="colortip" id="colorTip">颜色数量决定耗材槽位；未涂色区域使用第 1 色。</div>
+        </div>
+      </div>
+
+      <div class="card" id="step3">
+        <div class="card-head"><h2>切片进度</h2></div>
+        <button class="primary" id="sliceBtn" disabled>请先添加模型并选择机型</button>
+        <div class="progress-wrap" id="progressWrap" hidden>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-meta"><span id="progressText">准备中…</span><span id="progressPct">0%</span></div>
+        </div>
+        <div class="error" id="error" hidden></div>
+      </div>
+
+      <section class="card result" id="result" hidden>
+        <div class="card-head"><h2>切片完成</h2></div>
+        <div class="stats" id="stats"></div>
+        <div class="warnings" id="warnings" hidden></div>
+        <a class="download" id="download" href="#" download>下载 G-code</a>
+        <div class="send-box" id="sendBox">
+          <div class="send-title">🖨️ 直接发送到打印机</div>
+          <div class="send-desc">在你电脑上运行打印桥接程序即可直连打印机（支持拓竹 / Klipper / OctoPrint / Prusa 等）。首次使用请先配对。</div>
+          <button class="link" id="pairOpen" type="button">🔗 配对桥接程序 · 生成二维码</button>
+          <div class="send-row">
+            <input id="sendDevice" type="text" placeholder="设备码，如 dev-a1b2c3d4" autocomplete="off" spellcheck="false">
+            <button class="primary small" id="sendBtn">发送</button>
+          </div>
+          <div class="send-status" id="sendStatus" hidden></div>
+        </div>
+        <button class="secondary" id="again">再切一个</button>
+      </section>
+    </section>
+  </main>
+
+  <!-- 手机底部操作栏 -->
+  <div class="mobile-bar" id="mobileBar">
+    <button class="mb-info" id="mbInfoBtn">
+      <span class="mb-thumb">3D</span>
+      <span class="mb-meta">
+        <b id="mbStatus">未就绪</b>
+        <small id="mbSub">添加模型并选择机型后开始切片</small>
+      </span>
+    </button>
+    <div class="mb-acts">
+      <button class="mb-act" id="mbColorBtn"><span class="mb-ico">◐</span><span>打印耗材</span></button>
+      <button class="mb-act" id="mbParamsBtn"><span class="mb-ico">⚙</span><span>工艺设置</span></button>
+      <a class="mb-act mb-dl" id="mbDownload" href="#" download hidden><span class="mb-ico">↓</span><span>下载</span></a>
+    </div>
+  </div>
+
+  <div class="sheet-mask" id="sheetMask" hidden></div>
+
+  <!-- 配对桥接程序弹窗 -->
+  <div class="pair-mask" id="pairMask" hidden>
+    <div class="pair-panel" role="dialog" aria-modal="true" aria-label="配对打印桥接">
+      <div class="sheet-bar"><span class="sheet-handle"></span><h2>配对打印桥接</h2>
+        <button class="sheet-close" id="pairClose" aria-label="关闭">✕</button></div>
+      <div class="pair-body">
+        <ol class="pair-steps">
+          <li>在你电脑上运行 <code>node bridge.mjs --setup &lt;配对码&gt;</code></li>
+          <li>按提示选机型、填打印机 IP，自动生成配置</li>
+          <li>看到「桥接已就绪」后回来，设备码会自动填好</li>
+        </ol>
+        <button class="primary" id="pairGen" type="button">生成配对码</button>
+        <div class="pair-result" id="pairResult" hidden>
+          <div class="pair-qr" id="pairQr"></div>
+          <div class="pair-code-label">配对码（15 分钟内有效，仅可用一次）</div>
+          <div class="pair-code" id="pairCode">——</div>
+          <button class="secondary small" id="pairCopy" type="button">复制配对命令</button>
+          <div class="pair-status" id="pairStatus">等待桥接程序配对…</div>
+        </div>
+        <p class="pair-help">没有桥接程序？在 WorkBuddy 工作区的 <code>printer-bridge/</code> 目录，零依赖，仅需 Node 20+。</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>切片在云端服务器完成，结果仅保留 3 小时 · 引擎 AGPL-3.0 / 协议 Apache-2.0</footer>
+</div>
+<script src="/vendor/qrcode.js"></script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

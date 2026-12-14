@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "set": "0.6.0-m1.9",
+  "license": "AGPL-3.0-only",
+  "about": "OrcaSlicer's vendor profiles, normalised and packed by the Muon3D Slicer Engine's tools/profiles. Their source is the per-file JSON of the OrcaSlicer tree at `orca.commit` (resources/profiles), with the vendors of `overlay` in place of OrcaSlicer's, and the build scripts, all in `repository` at `commit`.",
+  "repository": "https://github.com/Muon-3D/muon3d-slicer-engine",
+  "commit": "22ab25606c80ad78b9dfbe55d3c67e2fc69c46c4",
+  "builder": "tools/profiles/build.ts",
+  "orca": {
+    "repository": "https://github.com/Muon-3D/OrcaSlicer",
+    "commit": "2d1163eb6f5228de605150e3b4800081947070eb",
+    "tag": "muon3d-wasm/2026-09-24",
+    "version": "2.5.0-dev",
+    "profiles": "resources/profiles"
+  },
+  "overlay": {
+    "path": "profiles/muon3d",
+    "vendors": [
+      "Muon3D"
+    ],
+    "sha256": "68c81f12d035ccb4d3628e4d66bf41059c7645050aea8e30cd8cbc1f5f103bb4"
+  },
+  "engine": {
+    "version": "0.6.0-m1.9",
+    "orca": {
+      "version": "2.5.0-dev",
+      "commit": "2d1163eb6f5228de605150e3b4800081947070eb"
+    },
+    "optionsHash": "3e5fbc4a0f0d0b582e90d2ca99cc6ea1622e61d1d3a542e19a496de253c0a5f3"
+  }
+}

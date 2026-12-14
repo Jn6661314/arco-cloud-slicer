@@ -1,0 +1,14 @@
+{
+  "name": "arco-cloud-slicer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Server-side cloud slicer powered by Muon3D (OrcaSlicer libslic3r) WASM engine",
+  "scripts": {
+    "start": "node server.mjs",
+    "verify": "node engine/verify.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
