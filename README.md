@@ -2,12 +2,19 @@
 
 把 OrcaSlicer 的切片内核（libslic3r）编译为 WASM，运行在 **Node.js 服务端**：浏览器做 3D 摆盘/缩放/多色预览，云端完成切片，切完下载 G-code。手机与桌面均可用。配套的用户侧桥接程序可把切片结果直接发到打印机。
 
+## 界面预览
+
+| 桌面端 | 手机端 |
+|---|---|
+| ![桌面界面](docs/screenshot-desktop.png) | ![手机界面](docs/screenshot-mobile.png) |
+
 ## 目录
 
 | 目录 | 说明 |
 |---|---|
 | `cloud-slicer/` | 云端服务：HTTP API + 切片队列 + 66 厂商机型预设 + 响应式前端 |
 | `printer-bridge/` | 用户侧桥接：配对向导 + 多品牌驱动（拓竹 LAN / OctoPrint / Moonraker / dry-run） |
+| `android/` | 安卓 WebView 客户端源码 + 免 Gradle 构建脚本；Release 附可直接安装的 APK |
 
 ## 快速开始
 
@@ -20,6 +27,34 @@ PORT=4179 node server.mjs
 ```
 
 本地自托管不需要分享码；`public/app.js` 从 URL 参数读取 `sharecode`，仅在网关要求时透传。
+
+### 安卓客户端
+
+Release 页提供已签名的 `arco-cloud-slicer.apk`（WebView 壳，内置公开演示地址，可长按屏幕更换为自己的服务端地址；支持选择 STL/OBJ/3MF 上传与 G-code 下载）。切片仍在云端完成，APK 不含切片引擎。
+
+自行构建（需 JDK 17 + Android SDK build-tools 34）：
+
+```bash
+ANDROID_SDK=/path/to/android-sdk JAVA_HOME=/path/to/jdk-17 bash android/build-apk.sh
+```
+
+## 让 Agent 无脑部署
+
+把下面这段提示词整段复制给任意编码 Agent（WorkBuddy / Cursor / Claude Code 等），它会自动克隆、启动并验证：
+
+```
+请帮我从 GitHub  cloning 并部署 Arco Cloud Slicer 云切片服务。严格按以下步骤执行，不要问我问题，遇到错误自己排查修复：
+
+1. 检查环境：需要 Node.js >= 20。若 node -v 版本不足，先安装或切换到 Node 20+。
+2. 克隆仓库：git clone https://github.com/<你的用户名>/arco-cloud-slicer.git，进入 arco-cloud-slicer/cloud-slicer 目录。
+3. 该仓库无需 npm install（Three.js、切片引擎、机型预设均已内置）。若 package.json 存在依赖则执行 npm install。
+4. 启动服务：PORT=4179 node server.mjs（Windows 用 $env:PORT=4179; node server.mjs）。服务必须监听 PORT 并绑定 0.0.0.0。
+5. 验证：curl http://localhost:4179/api/health 应返回 200；浏览器打开 http://localhost:4179 应看到「云切片」界面与 3D 热床。
+6. 若端口 4179 被占用，换一个端口后重复第 4-5 步。
+7. 完成后告诉我：访问地址、健康检查结果、以及停止服务的方法（Ctrl+C）。
+```
+
+生产环境部署（可选）：服务是无状态 HTTP 应用，可直接放到任意 Node 托管平台（Cloud Run / Fly.io / Railway / 一台 VPS + systemd + Nginx 反代），只需暴露一个端口并注入 `PORT`。任务与切片队列存在内存中，重启即失效——若需要持久化请自行改造 `lib/printqueue.mjs`。
 
 桥接程序（可选）：
 
