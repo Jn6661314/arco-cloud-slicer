@@ -46,7 +46,7 @@ ANDROID_SDK=/path/to/android-sdk JAVA_HOME=/path/to/jdk-17 bash android/build-ap
 请帮我从 GitHub  cloning 并部署 Arco Cloud Slicer 云切片服务。严格按以下步骤执行，不要问我问题，遇到错误自己排查修复：
 
 1. 检查环境：需要 Node.js >= 20。若 node -v 版本不足，先安装或切换到 Node 20+。
-2. 克隆仓库：git clone https://github.com/<你的用户名>/arco-cloud-slicer.git，进入 arco-cloud-slicer/cloud-slicer 目录。
+2. 克隆仓库：git clone https://github.com/Jn6661314/arco-cloud-slicer.git，进入 arco-cloud-slicer/cloud-slicer 目录。
 3. 该仓库无需 npm install（Three.js、切片引擎、机型预设均已内置）。若 package.json 存在依赖则执行 npm install。
 4. 启动服务：PORT=4179 node server.mjs（Windows 用 $env:PORT=4179; node server.mjs）。服务必须监听 PORT 并绑定 0.0.0.0。
 5. 验证：curl http://localhost:4179/api/health 应返回 200；浏览器打开 http://localhost:4179 应看到「云切片」界面与 3D 热床。
@@ -76,22 +76,31 @@ node bridge.mjs                   # 常驻轮询，把切片结果发到打印�
 - **云打印**：一次性配对码把网页与本地桥接绑定；桥接用 LAN 协议直发打印机，凭证留在用户本地
 - **自包含**：Three.js / loaders / fflate / QR 库均本地内置，无 CDN 依赖
 
+## 上游致谢
+
+本项目站在以下上游项目的肩上，特此致谢；各上游保留其原始版权与许可：
+
+- **[Muon3D Slicer Engine](https://github.com/Muon-3D/muon3d-slicer-engine)**（AGPL-3.0，Copyright © 2026 Muon 3D Technologies Limited）——本项目的服务端切片内核，将 OrcaSlicer 的 libslic3r 移植为 WebAssembly。
+- **[OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer)**（AGPL-3.0）——切片算法来源。其上游谱系为 Bambu Studio（Bambu Lab）→ PrusaSlicer（Prusa Research）→ Slic3r（Alessandro Ranellucci 与 RepRap 社区），并含 SuperSlicer 与 Ultimaker CuraEngine（Arachne 壁厚生成器）的工作。版权声明见引擎内 `NOTICE`，构建来源与对应源码见 `SOURCE.md`、完整第三方清单见 `THIRD-PARTY-NOTICES.md`。
+- **[Three.js](https://github.com/mrdoob/three.js)**、**[fflate](https://github.com/101arrowz/fflate)**、**[qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)**（均 MIT）——浏览器端 3D 预览、3MF 解压与配对二维码。许可全文见 `cloud-slicer/public/vendor/NOTICES.md`。
+- 机型预设来自 Muon3D 打包的 OrcaSlicer 厂商配置文件，版权归各自厂商与上游作者所有。
+
 ## 许可与第三方组件
 
-本仓库自身代码采用 **AGPL-3.0**（见 [LICENSE](LICENSE)）。
+本仓库自身新增代码采用 **AGPL-3.0**（见 [LICENSE](LICENSE)），与内置引擎许可一致，兼容其网络服务源码开放（AGPL 第 13 条）义务。
 
 内置的第三方组件各自保留原许可：
 
-| 组件 | 许可 | 位置 |
+| 组件 | 许可 | 位置 / 声明 |
 |---|---|---|
-| Muon3D Slicer Engine 0.6.0-m1.9 | AGPL-3.0 | `cloud-slicer/engine/muon3d-slicer-engine-*` |
-| Muon3D Slicer Profiles 0.6.0-m1.9 | AGPL-3.0 | `cloud-slicer/engine/muon3d-slicer-profiles-*` |
-| engine protocol 定义 | Apache-2.0 | `cloud-slicer/engine/protocol` |
-| Three.js / loaders / controls | MIT | `cloud-slicer/public/vendor` |
-| fflate | MIT | `cloud-slicer/public/vendor/libs` |
-| qrcode-generator | MIT | `cloud-slicer/public/vendor/qrcode.js` |
+| Muon3D Slicer Engine 0.6.0-m1.9 | AGPL-3.0 | `cloud-slicer/engine/muon3d-slicer-engine-*`（含 `LICENSE` / `NOTICE` / `SOURCE.md` / `THIRD-PARTY-NOTICES.md`） |
+| Muon3D Slicer Profiles 0.6.0-m1.9 | AGPL-3.0 | `cloud-slicer/engine/muon3d-slicer-profiles-*`（含 `LICENSE`） |
+| engine protocol 定义 | Apache-2.0 | `cloud-slicer/engine/protocol`（含 `LICENSE`） |
+| Three.js / loaders / controls | MIT | `cloud-slicer/public/vendor`（见 `NOTICES.md`） |
+| fflate | MIT | `cloud-slicer/public/vendor/libs`（见 `NOTICES.md`） |
+| qrcode-generator | MIT | `cloud-slicer/public/vendor/qrcode.js`（见 `NOTICES.md`） |
 
-若你要商用或再分发，请先核对上述组件的许可义务（尤其 AGPL-3.0 的网络服务源码开放要求）。
+若你要商用或再分发，请先核对上述组件的许可义务（尤其 AGPL-3.0 的网络服务源码开放要求）。本项目不修改引擎二进制；如二次修改，请遵守 AGPL 的标注与源码提供义务。
 
 ## 已知限制
 
